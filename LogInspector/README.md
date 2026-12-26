@@ -1,6 +1,6 @@
 # LogInspector
 
-<!-- ![Generate 100k rows, filter for timeouts and export the matches](demo.gif) -->
+![Generate 100,000 rows, filter for ERROR and timeout, and export the matches as JSON](demo.gif)
 
 ## Problem solved
 

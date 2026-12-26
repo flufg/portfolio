@@ -9,6 +9,7 @@
 #include <QFileInfo>
 #include <QLabel>
 #include <QLineEdit>
+#include <QLocale>
 #include <QMimeData>
 #include <QProgressBar>
 #include <QPushButton>
@@ -198,7 +199,9 @@ void MainWindow::finish(Worker *job) {
         ui_.setStatus(result.error, true);
     } else if (exporting) {
         const auto path = QDir::toNativeSeparators(task.path);
-        ui_.setStatus(QStringLiteral("Exported %1 rows to %2").arg(ui_.matches->text(),path));
+        const int count = task.selection.count(*task.source);
+        const QLocale numbers(QLocale::English, QLocale::UnitedStates);
+        ui_.setStatus(QStringLiteral("Exported %1 rows to %2").arg(numbers.toString(count), path));
     } else if (task.operation == Operation::Filter) {
         applied_ = task.filter;
         model_.selectRows(result.selection);
@@ -291,7 +294,8 @@ void MainWindow::restoreFilter(const Filter &filter) {
     const QSignalBlocker query(ui_.query), regex(ui_.regex), scope(ui_.scope);
     ui_.query->setText(filter.text);
     ui_.regex->setChecked(filter.regex);
-    ui_.scope->setCurrentIndex(filter.level.isEmpty() ? filter.column + 1 : ui_.scope->findText(filter.level));
+    const int index = filter.level.isEmpty() ? filter.column + 1 : ui_.scope->findText(filter.level);
+    ui_.scope->setCurrentIndex(index >= 0 && index < ui_.scope->count() ? index : 0);
     invalid_ = false;
 }
 

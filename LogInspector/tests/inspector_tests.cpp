@@ -5,6 +5,7 @@
 
 #include <QAbstractItemModelTester>
 #include <QComboBox>
+#include <QDir>
 #include <QDragEnterEvent>
 #include <QElapsedTimer>
 #include <QFile>
@@ -13,6 +14,7 @@
 #include <QJsonObject>
 #include <QLabel>
 #include <QLineEdit>
+#include <QLocale>
 #include <QMimeData>
 #include <QProgressBar>
 #include <QPushButton>
@@ -307,7 +309,13 @@ private slots:
         capture(window,"filtered");
         const auto output=temp_.filePath("filtered.json");
         window.exportFile(output);
+        // The completion message must describe the exported snapshot, not the label.
+        control<QLabel>(window,"filteredMatches")->setText("0");
         QTRY_VERIFY_WITH_TIMEOUT(status->text().startsWith("Exported"),8000);
+        const QLocale numbers(QLocale::English,QLocale::UnitedStates);
+        QCOMPARE(status->text(),QStringLiteral("Exported %1 rows to %2")
+                 .arg(numbers.toString(matches),QDir::toNativeSeparators(output)));
+        control<QLabel>(window,"filteredMatches")->setText(numbers.toString(matches));
         QCOMPARE(QJsonDocument::fromJson(readBytes(output)).array().size(),matches);
 
         control<QPushButton>(window,"regexButton")->click();
