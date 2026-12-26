@@ -1,0 +1,16 @@
+/build*/
+/out/
+/dist/
+/.cache/
+/.idea/
+/.vs/
+/.vscode/
+/.qtcreator/
+*.user
+*.user.*
+CMakeUserPresets.json
+*.log
+*.csv
+*.zip
+Thumbs.db
+.DS_Store
